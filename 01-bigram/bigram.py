@@ -34,8 +34,6 @@ for ch in stoi:
     n = stoi[ch]
     itos[n] = ch
 
-print(stoi, counts, counts[('a', 'n')])
-
 # how often one char comes after another
 count_matrix = torch.zeros((char_count, char_count), dtype=torch.int32)
 for i in range(len(count_matrix)):
@@ -44,3 +42,9 @@ for i in range(len(count_matrix)):
         second_char = itos[j]
         occurence = counts[(first_char, second_char)]
         count_matrix[i, j] = occurence
+
+# probability of char occuring after another char
+prob_matrix = count_matrix.float()
+for i, row in enumerate(prob_matrix):    
+    prob_matrix[i] = row / row.sum()
+    
