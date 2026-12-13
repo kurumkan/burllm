@@ -7,7 +7,9 @@ words = [
     "bob"
 ]
 words = [f".{w}." for w in words]
-word = words[0]
+
+g = torch.Generator()
+g.manual_seed(42)
 
 # count pair occurence
 counts = Counter()
@@ -45,6 +47,26 @@ for i in range(len(count_matrix)):
 
 # probability of char occuring after another char
 prob_matrix = count_matrix.float()
-for i, row in enumerate(prob_matrix):    
-    prob_matrix[i] = row / row.sum()
-    
+prob_matrix = prob_matrix / prob_matrix.sum(dim=1, keepdim=True)
+
+for i in range(30):
+    current_char = '.'
+    generated_word = [current_char]
+    while True:
+        current_index = stoi[current_char]
+        # sampling - get random set based on probability
+        prediction_index = torch.multinomial(
+            prob_matrix[current_index],
+            num_samples=1, # 1 output needed
+            replacement=True, # char can be reused
+            generator=g       # random seed  
+        )    
+        prediction_char = itos[prediction_index.item()]
+        generated_word.append(prediction_char)
+        if prediction_char == '.':
+            break
+
+        current_char = prediction_char
+        
+    print(''.join(generated_word))
+
