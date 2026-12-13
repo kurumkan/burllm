@@ -2,4 +2,13 @@
 name = "llm"
 version = "0.1.0"
 requires-python = ">=3.12.16"
-dependencies = []
+dependencies = [
+    "torch==2.15.0+cu132",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu132"
