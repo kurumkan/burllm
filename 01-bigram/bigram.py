@@ -46,7 +46,7 @@ for i in range(len(count_matrix)):
         count_matrix[i, j] = occurence
 
 # probability of char occuring after another char
-prob_matrix = count_matrix.float()
+prob_matrix = (count_matrix + 1).float()
 prob_matrix = prob_matrix / prob_matrix.sum(dim=1, keepdim=True)
 
 for i in range(30):
@@ -70,3 +70,18 @@ for i in range(30):
         
     print(''.join(generated_word))
 
+# loss function = average negative log of probability
+def get_loss(prob_matrix, words):
+    counter = 0
+    acc = 0.0
+    for word in words:
+        for pair in zip(word, word[1:]):            
+            a = stoi[pair[0]]
+            b = stoi[pair[1]]
+            p = prob_matrix[a, b]
+            counter += 1
+            acc += -torch.log(p)
+ 
+    return acc / counter
+
+print(get_loss(prob_matrix, words))
