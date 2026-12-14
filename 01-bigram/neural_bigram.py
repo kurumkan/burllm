@@ -1,0 +1,1 @@
+words = ["anna", "ana", "bob"]

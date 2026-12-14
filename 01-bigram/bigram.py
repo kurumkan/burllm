@@ -1,11 +1,17 @@
 from collections import Counter
 import torch
 
-words = [
-    "anna",
-    "ana",
-    "bob"
-]
+with open('./data/names.txt', 'r', encoding='utf-8') as f:
+    words = f.read().splitlines()
+
+# older hardcoded version
+# words = [
+#     "anna",
+#     "ana",
+#     "bob"
+# ]
+
+# append . to both ends of words
 words = [f".{w}." for w in words]
 
 g = torch.Generator()
