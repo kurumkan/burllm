@@ -118,5 +118,3 @@ for i in range(30):
             current_char = prediction_char
         
     print(''.join(generated_word))
-
-
