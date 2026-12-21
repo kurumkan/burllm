@@ -8,7 +8,7 @@ hidden_dim = 100
 batch_size = 32
 iterations = 100_000
 
-embedding_dim = 2
+embedding_dim = 32
 input_dim = block_size * embedding_dim
 
 initial_lr = 0.2
