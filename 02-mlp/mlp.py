@@ -3,12 +3,12 @@ import torch.nn.functional as F
 import matplotlib.pyplot as plt
 import random
 
-block_size = 3
+block_size = 3 # context width
 hidden_dim = 100
 batch_size = 32
 iterations = 100_000
 
-embedding_dim = 32
+embedding_dim = 32 # optimal
 input_dim = block_size * embedding_dim
 
 initial_lr = 0.2
@@ -92,7 +92,7 @@ x_val, y_val = build_dataset(words_val, stoi)
 x_test, y_test = build_dataset(words_test, stoi)
 
 # embedding vectors
-c = torch.randn((char_count, embedding_dim), generator=g_weights, requires_grad=True) # (12, 2)
+c = torch.randn((char_count, embedding_dim), generator=g_weights, requires_grad=True) # (27, 2)
 
 ###########
 # forward #
@@ -116,8 +116,7 @@ def evaluate(x, y):
         logits = h @ w2 + b2
         loss = F.cross_entropy(logits, y) 
         return loss
-
-
+    
 steps = []
 train_losses = []
 val_losses = []
@@ -175,21 +174,42 @@ plt.xlabel('Iterations')
 plt.ylabel('Cross Entropy Loss')
 plt.legend()
 plt.grid()
-plt.show()
 
+# optimized table
+with torch.no_grad():
+    w_pos1, w_pos2, w_pos3 = w1.split(embedding_dim, dim=0)
+    table_pos1 = c @ w_pos1
+    table_pos2 = c @ w_pos2
+    table_pos3 = c @ w_pos3
 
+def evaluate_optimized(x, y):
+    with torch.no_grad():
+        h = torch.tanh(
+            table_pos1[x[:, 0]] +
+            table_pos2[x[:, 1]] +
+            table_pos3[x[:, 2]] +
+            b1
+        ) 
+        logits = h @ w2 + b2
+        loss = F.cross_entropy(logits, y)
+        return loss
 
+original_loss = evaluate(x_val, y_val)
+optimized_loss = evaluate_optimized(x_val, y_val)
 
+print("Original:", original_loss.item())
+print("Optimized:", optimized_loss.item())
+print("Difference:", abs(original_loss - optimized_loss).item())
 
-
-
-
-
-
-
-
-
-
+torch.save({
+    'c': c,
+    'w1': w1,
+    'b1': b1,
+    'w2': w2,
+    'b2': b2,
+    'stoi': stoi,
+    'itos': itos,
+}, './02-mlp/mlp_weights.pt')
 
 # for i in range(20):
 #     current_char = '.'
@@ -215,3 +235,7 @@ plt.show()
 #             current_char = prediction
 
 #         print(''.join(generated_word))                
+
+
+
+plt.show()
