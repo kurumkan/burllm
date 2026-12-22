@@ -227,4 +227,8 @@ print("Original:", original_loss.item())
 print("Optimized:", optimized_loss.item())
 print("Difference:", abs(original_loss - optimized_loss).item())
 
+print("Train:", evaluate(x_train, y_train).item())
+print("Validation:", evaluate(x_val, y_val).item())
+print("Test:", evaluate(x_test, y_test).item())
+
 plt.show()
