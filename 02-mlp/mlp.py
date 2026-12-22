@@ -11,6 +11,8 @@ iterations = 100_000
 embedding_dim = 32 # optimal
 input_dim = block_size * embedding_dim
 
+weights_path = './02-mlp/mlp_weights.pt'
+
 initial_lr = 0.2
 final_lr = 0.01
 decay_step = 40_000
@@ -121,6 +123,7 @@ steps = []
 train_losses = []
 val_losses = []
 
+best_loss = float('inf')
 for step in range(1, iterations + 1):
     # minibatch construct
     ix = torch.randint(
@@ -152,7 +155,8 @@ for step in range(1, iterations + 1):
     with torch.no_grad(): # required for in place operation
         for p in parameters:
             p -= learning_rate * p.grad # in place operation
-    
+
+        
     if step % 100 == 0:
         loss_train = evaluate(x_train, y_train)
         loss_val = evaluate(x_val, y_val)        
@@ -161,12 +165,21 @@ for step in range(1, iterations + 1):
         steps.append(step)
         print(100 * step / iterations, "%", loss_train, loss_val)
 
+
+        if best_loss > loss_val.item():
+            best_loss = loss_val.item()
+            torch.save({
+                'c': c,
+                'w1': w1,
+                'b1': b1,
+                'w2': w2,
+                'b2': b2,
+                'stoi': stoi,
+                'itos': itos,
+            }, weights_path)
+
 # full dataset loss
-best_loss = min(val_losses)
-best_index = val_losses.index(best_loss)
-best_step = steps[best_index]
 print("Best validation loss:", best_loss)
-print("Best step:", best_step)
 
 plt.plot(steps, train_losses, label='Train')
 plt.plot(steps, val_losses, label='Validation')
@@ -176,13 +189,20 @@ plt.legend()
 plt.grid()
 
 # optimized table
+checkpoint = torch.load(weights_path, weights_only=True)
+c = checkpoint['c']
+w1 = checkpoint['w1']
+b1 = checkpoint['b1']
+w2 = checkpoint['w2']
+b2 = checkpoint['b2']
+
 with torch.no_grad():
     w_pos1, w_pos2, w_pos3 = w1.split(embedding_dim, dim=0)
     table_pos1 = c @ w_pos1
     table_pos2 = c @ w_pos2
     table_pos3 = c @ w_pos3
 
-def evaluate_optimized(x, y):
+def get_logits_optimized(x):
     with torch.no_grad():
         h = torch.tanh(
             table_pos1[x[:, 0]] +
@@ -190,7 +210,11 @@ def evaluate_optimized(x, y):
             table_pos3[x[:, 2]] +
             b1
         ) 
-        logits = h @ w2 + b2
+        return h @ w2 + b2
+
+def evaluate_optimized(x, y):
+    with torch.no_grad():
+        logits = get_logits_optimized(x)
         loss = F.cross_entropy(logits, y)
         return loss
 
@@ -200,42 +224,5 @@ optimized_loss = evaluate_optimized(x_val, y_val)
 print("Original:", original_loss.item())
 print("Optimized:", optimized_loss.item())
 print("Difference:", abs(original_loss - optimized_loss).item())
-
-torch.save({
-    'c': c,
-    'w1': w1,
-    'b1': b1,
-    'w2': w2,
-    'b2': b2,
-    'stoi': stoi,
-    'itos': itos,
-}, './02-mlp/mlp_weights.pt')
-
-# for i in range(20):
-#     current_char = '.'
-#     generated_word = [current_char]
-#     context = [0] * block_size
-
-#     with torch.no_grad():    
-#         while True:
-#             current_char_index = stoi[current_char]
-#             context = context[1:] + [current_char_index]
-#             x = torch.tensor([context])
-#             emb = c[x]
-#             h = torch.tanh(emb.view(-1, input_dim) @ w1 + b1) 
-#             logits = h @ w2 + b2
-#             probs = F.softmax(logits, dim=1)
-#             next_index = torch.multinomial(probs, num_samples=1, generator=g_weights).item()
-#             prediction = itos[next_index]
-#             generated_word.append(prediction)
-
-#             if prediction == '.':
-#                 break
-
-#             current_char = prediction
-
-#         print(''.join(generated_word))                
-
-
 
 plt.show()
