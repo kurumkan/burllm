@@ -176,6 +176,8 @@ for step in range(1, iterations + 1):
                 'b2': b2,
                 'stoi': stoi,
                 'itos': itos,
+                'best_loss': best_loss,
+                'best_step': step
             }, weights_path)
 
 # full dataset loss

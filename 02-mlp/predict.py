@@ -31,25 +31,34 @@ def get_logits_optimized(x):
         ) 
         return h @ w2 + b2
 
-for i in range(20):
-    current_char = '.'
-    generated_word = [current_char]
-    context = [0] * block_size
+# - T < 1 — усиливаешь предпочтения модели.
+# - T = 1 — сохраняешь исходное распределение.
+# - T > 1 — увеличиваешь разнообразие.
+for temperature in [0.2, 0.5, 0.7, 1.0, 1.5, 2.0]:
+    print(f"\nTemperature = {temperature}")
+    g_sampling = torch.Generator().manual_seed(42)
 
-    with torch.no_grad():    
-        for _ in range(30):
-            current_char_index = stoi[current_char]
-            context = context[1:] + [current_char_index]
-            x = torch.tensor([context])
-            logits = get_logits_optimized(x)
-            probs = F.softmax(logits, dim=1)
-            next_index = torch.multinomial(probs, num_samples=1, generator=g_sampling).item()
-            prediction = itos[next_index]
-            generated_word.append(prediction)
+    for i in range(20):
+        current_char = '.'
+        generated_word = [current_char]
+        context = [0] * block_size
 
-            if prediction == '.':
-                break
+        with torch.no_grad():    
+            for _ in range(30):
+                current_char_index = stoi[current_char]
+                context = context[1:] + [current_char_index]
+                x = torch.tensor([context])
+                logits = get_logits_optimized(x)
+                # probs = F.softmax(logits, dim=1)
+                probs = F.softmax(logits / temperature, dim=1) # temperature sampling
+                next_index = torch.multinomial(probs, num_samples=1, generator=g_sampling).item()
+                prediction = itos[next_index]
+                generated_word.append(prediction)
 
-            current_char = prediction
+                if prediction == '.':
+                    break
 
-        print(''.join(generated_word))              
+                current_char = prediction
+
+            print(''.join(generated_word))              
+
