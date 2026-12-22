@@ -110,7 +110,6 @@ b2 = torch.randn(1, char_count, generator=g_weights, requires_grad=True)     # (
 # all parameters
 parameters = [c, w1, b1, w2, b2]
 
-
 def evaluate(x, y):
     with torch.no_grad():
         emb = c[x]
