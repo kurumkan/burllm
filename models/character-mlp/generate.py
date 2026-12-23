@@ -1,7 +1,9 @@
 import torch
 import torch.nn.functional as F
+from pathlib import Path
 
-checkpoint = torch.load('./02-mlp/mlp_weights.pt', weights_only=True)
+weights_path = Path(__file__).resolve().parent / "mlp_weights.pt"
+checkpoint = torch.load(weights_path, weights_only=True)
 
 c = checkpoint['c']
 w1 = checkpoint['w1']
@@ -49,7 +51,6 @@ for temperature in [0.2, 0.5, 0.7, 1.0, 1.5, 2.0]:
                 context = context[1:] + [current_char_index]
                 x = torch.tensor([context])
                 logits = get_logits_optimized(x)
-                # probs = F.softmax(logits, dim=1)
                 probs = F.softmax(logits / temperature, dim=1) # temperature sampling
                 next_index = torch.multinomial(probs, num_samples=1, generator=g_sampling).item()
                 prediction = itos[next_index]

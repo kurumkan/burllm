@@ -2,6 +2,7 @@ import torch
 import torch.nn.functional as F
 import matplotlib.pyplot as plt
 import random
+from pathlib import Path
 
 block_size = 3 # context width
 hidden_dim = 100
@@ -11,7 +12,8 @@ iterations = 100_000
 embedding_dim = 32 # optimal
 input_dim = block_size * embedding_dim
 
-weights_path = './02-mlp/mlp_weights.pt'
+weights_path = Path(__file__).resolve().parent / "mlp_weights.pt"
+data_path = Path(__file__).resolve().parents[2] / "data" / "names.txt"
 
 initial_lr = 0.2
 final_lr = 0.01
@@ -22,12 +24,11 @@ rng = random.Random(44)
 # small intial dataset
 # words = ['emma', 'olivia', 'ava', 'isabella', 'sophia']
 # real dataset of names
-with open('./data/names.txt', 'r', encoding='utf-8') as f:
+with open(data_path, "r", encoding="utf-8") as f:
     words = f.read().splitlines()
 
 # remove duplicates
 words = sorted(set(words))
-# randomzise order
 rng.shuffle(words)
 
 def split_dataset(data):
@@ -39,7 +40,6 @@ def split_dataset(data):
     test_data = data[validation_end:]
     return train_data, validation_data, test_data
 
-# splitting dataset
 words_train, words_val, words_test = split_dataset(words)
 
 # prevent intersections
@@ -52,8 +52,8 @@ g_batches = torch.Generator().manual_seed(43)
 
 def get_loss(logits, y):
     ex = logits.exp()
-    probs = ex / ex.sum(1, keepdims=True) # softmax (32, 27) 
-    return -probs[torch.arange(len(y)), y].log().mean() # manually
+    probs = ex / ex.sum(1, keepdims=True)
+    return -probs[torch.arange(len(y)), y].log().mean() 
 
 def build_dataset(words, stoi):
     x = []
@@ -68,19 +68,17 @@ def build_dataset(words, stoi):
             y.append(index)
             context = context[1:] + [index] # remove 1 from left and append 1 to right
 
-    x = torch.tensor(x) # (32, 3)
+    x = torch.tensor(x) # (transitions, context_width)
     y = torch.tensor(y) # (32,)
 
     return x, y
 
 chars = sorted(list(set(''.join(words))))
 
-# string to int
 stoi = { '.': 0 }
 for i, ch in enumerate(chars):
     stoi[ch] = i + 1
 
-# int to string
 itos = {}
 for ch in stoi:
     n = stoi[ch]
@@ -88,26 +86,24 @@ for ch in stoi:
 
 char_count = len(stoi)
 
-# get own x and y for each dataset
 x_train, y_train = build_dataset(words_train, stoi)
 x_val, y_val = build_dataset(words_val, stoi)
 x_test, y_test = build_dataset(words_test, stoi)
 
 # embedding vectors
-c = torch.randn((char_count, embedding_dim), generator=g_weights, requires_grad=True) # (27, 2)
+c = torch.randn((char_count, embedding_dim), generator=g_weights, requires_grad=True) # (char_count, embedding_dim)
 
 ###########
 # forward #
 ###########
 # first hidden layer
-w1 = torch.randn((input_dim, hidden_dim), generator=g_weights, requires_grad=True) # (input_dim, 100)
-b1 = torch.randn(1, hidden_dim, generator=g_weights, requires_grad=True)      # (1, 100)
+w1 = torch.randn((input_dim, hidden_dim), generator=g_weights, requires_grad=True) # (input_dim, hidden_dim)
+b1 = torch.randn(1, hidden_dim, generator=g_weights, requires_grad=True)      # (1, hidden_dim)
 
 # second layer
-w2 = torch.randn((hidden_dim, char_count), generator=g_weights, requires_grad=True) # (100, 27)
-b2 = torch.randn(1, char_count, generator=g_weights, requires_grad=True)     # (1, 27)
+w2 = torch.randn((hidden_dim, char_count), generator=g_weights, requires_grad=True) # (hidden_dim, char_count)
+b2 = torch.randn(1, char_count, generator=g_weights, requires_grad=True)     # (1, char_count)
 
-# all parameters
 parameters = [c, w1, b1, w2, b2]
 
 def evaluate(x, y):
@@ -132,10 +128,10 @@ for step in range(1, iterations + 1):
         generator=g_batches
     )
 
-    emb = c[x_train[ix]] # (32, 3, 2) # представление буквы совместно с представлениями других букв
+    emb = c[x_train[ix]] # (batch_size, block_size, embedding_dim) 
 
-    h = torch.tanh(emb.view(-1, input_dim) @ w1 + b1) # (32, 100)
-    logits = h @ w2 + b2 # (32, 7)
+    h = torch.tanh(emb.view(-1, input_dim) @ w1 + b1) # (32, hidden_dim)
+    logits = h @ w2 + b2 # (batch_size, char_count)
 
     # loss = get_loss(logits, y)
     loss = F.cross_entropy(logits, y_train[ix]) # matrix of newly calculated logits vs indexes of correct values from STOI
