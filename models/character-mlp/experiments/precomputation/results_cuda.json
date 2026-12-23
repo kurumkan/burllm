@@ -1,0 +1,62 @@
+{
+  "device": "cuda",
+  "build": {
+    "projections_us": 40.637096390128136,
+    "full_table_us": 104.81593199074268
+  },
+  "results": [
+    {
+      "batch_size": 1,
+      "original_us": 32.775243977084756,
+      "precomputed_projections_us": 44.50933309271932,
+      "full_table_us": 12.111813994124532,
+      "estimated_first_faster_call_projections": null,
+      "estimated_first_faster_call_full_table": 6
+    },
+    {
+      "batch_size": 8,
+      "original_us": 33.30647014081478,
+      "precomputed_projections_us": 47.79947502538562,
+      "full_table_us": 12.853337917476892,
+      "estimated_first_faster_call_projections": null,
+      "estimated_first_faster_call_full_table": 6
+    },
+    {
+      "batch_size": 32,
+      "original_us": 38.124511949718,
+      "precomputed_projections_us": 49.66524103656411,
+      "full_table_us": 12.835541041567922,
+      "estimated_first_faster_call_projections": null,
+      "estimated_first_faster_call_full_table": 5
+    },
+    {
+      "batch_size": 128,
+      "original_us": 36.836249055340886,
+      "precomputed_projections_us": 48.08072606101632,
+      "full_table_us": 12.598016997799277,
+      "estimated_first_faster_call_projections": null,
+      "estimated_first_faster_call_full_table": 5
+    },
+    {
+      "batch_size": 512,
+      "original_us": 35.164009081199765,
+      "precomputed_projections_us": 48.35450695827603,
+      "full_table_us": 12.591806007549167,
+      "estimated_first_faster_call_projections": null,
+      "estimated_first_faster_call_full_table": 5
+    },
+    {
+      "batch_size": 2048,
+      "original_us": 35.23852489888668,
+      "precomputed_projections_us": 48.01855515688658,
+      "full_table_us": 12.832311913371086,
+      "estimated_first_faster_call_projections": null,
+      "estimated_first_faster_call_full_table": 5
+    }
+  ],
+  "inference_tensor_kib": {
+    "original": 51.91796875,
+    "projections_and_output_layer": 42.29296875,
+    "full_table": 2075.94140625
+  }
+}
