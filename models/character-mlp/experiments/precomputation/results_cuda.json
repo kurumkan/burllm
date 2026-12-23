@@ -1,57 +1,57 @@
 {
   "device": "cuda",
   "build": {
-    "projections_us": 40.637096390128136,
-    "full_table_us": 104.81593199074268
+    "projections_us": 41.397055611014366,
+    "full_table_us": 109.90211740136147
   },
   "results": [
     {
       "batch_size": 1,
-      "original_us": 32.775243977084756,
-      "precomputed_projections_us": 44.50933309271932,
-      "full_table_us": 12.111813994124532,
+      "original_us": 32.77859999798238,
+      "precomputed_projections_us": 44.75428489968181,
+      "full_table_us": 12.082049855962396,
       "estimated_first_faster_call_projections": null,
       "estimated_first_faster_call_full_table": 6
     },
     {
       "batch_size": 8,
-      "original_us": 33.30647014081478,
-      "precomputed_projections_us": 47.79947502538562,
-      "full_table_us": 12.853337917476892,
+      "original_us": 33.49406993947923,
+      "precomputed_projections_us": 45.87988089770079,
+      "full_table_us": 12.60455814190209,
       "estimated_first_faster_call_projections": null,
       "estimated_first_faster_call_full_table": 6
     },
     {
       "batch_size": 32,
-      "original_us": 38.124511949718,
-      "precomputed_projections_us": 49.66524103656411,
-      "full_table_us": 12.835541041567922,
+      "original_us": 37.04757313244045,
+      "precomputed_projections_us": 47.70266707055271,
+      "full_table_us": 12.494513997808099,
       "estimated_first_faster_call_projections": null,
       "estimated_first_faster_call_full_table": 5
     },
     {
       "batch_size": 128,
-      "original_us": 36.836249055340886,
-      "precomputed_projections_us": 48.08072606101632,
-      "full_table_us": 12.598016997799277,
+      "original_us": 37.02385094948113,
+      "precomputed_projections_us": 47.698660986498,
+      "full_table_us": 12.600337155163288,
       "estimated_first_faster_call_projections": null,
       "estimated_first_faster_call_full_table": 5
     },
     {
       "batch_size": 512,
-      "original_us": 35.164009081199765,
-      "precomputed_projections_us": 48.35450695827603,
-      "full_table_us": 12.591806007549167,
+      "original_us": 35.378433065488935,
+      "precomputed_projections_us": 47.89888090454042,
+      "full_table_us": 12.553168926388025,
       "estimated_first_faster_call_projections": null,
       "estimated_first_faster_call_full_table": 5
     },
     {
       "batch_size": 2048,
-      "original_us": 35.23852489888668,
-      "precomputed_projections_us": 48.01855515688658,
-      "full_table_us": 12.832311913371086,
+      "original_us": 33.799600787460804,
+      "precomputed_projections_us": 45.91824789531529,
+      "full_table_us": 12.540621217340231,
       "estimated_first_faster_call_projections": null,
-      "estimated_first_faster_call_full_table": 5
+      "estimated_first_faster_call_full_table": 6
     }
   ],
   "inference_tensor_kib": {
